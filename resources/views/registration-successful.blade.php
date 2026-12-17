@@ -17,6 +17,7 @@
             --dim: #5a5a68;
             --accent: #e8c46a;
             --success: #4caf88;
+            --error: #e05252;
         }
 
         * { box-sizing: border-box; }
@@ -108,6 +109,11 @@
             line-height: 1.2;
         }
 
+        .status-pending .check { border-color: var(--accent); color: var(--accent); }
+        .status-pending .status-label { color: var(--accent); }
+        .status-rejected .check { border-color: var(--error); color: var(--error); }
+        .status-rejected .status-label { color: var(--error); }
+
         .intro {
             margin-bottom: 28px;
             color: var(--muted);
@@ -128,6 +134,18 @@
         }
 
         .notice strong { color: var(--success); }
+
+        .notice.notice-pending {
+            background: rgba(232, 196, 106, .08);
+            border-color: rgba(232, 196, 106, .35);
+        }
+        .notice.notice-pending strong { color: var(--accent); }
+
+        .notice.notice-rejected {
+            background: rgba(224, 82, 82, .08);
+            border-color: rgba(224, 82, 82, .35);
+        }
+        .notice.notice-rejected strong { color: var(--error); }
 
         .card {
             margin-bottom: 18px;
@@ -181,8 +199,23 @@
         .actions {
             display: flex;
             justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
             padding-top: 10px;
         }
+        .button-secondary {
+            display: inline-block;
+            padding: 15px 24px;
+            background: var(--surface-2);
+            color: var(--text);
+            border: 1px solid var(--border-light);
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: .4px;
+            text-decoration: none;
+            transition: border-color .2s ease;
+        }
+        .button-secondary:hover { border-color: var(--accent); }
 
         .button {
             display: inline-block;
@@ -243,26 +276,39 @@
             </header>
 
             <div class="content">
-                <div class="status">
-                    <div class="check" aria-hidden="true">&#10003;</div>
+                @php
+                    $orderStatus = $registration->status ?? 'pending';
+                    $statusIcon = match ($orderStatus) {
+                        'accepted' => '&#10003;',
+                        'rejected' => '&#10005;',
+                        default => '&#8987;',
+                    };
+                    $statusLabel = match ($orderStatus) {
+                        'accepted' => 'Order accepted & confirmed',
+                        'rejected' => 'Order rejected',
+                        default => 'Order received • Pending admin approval',
+                    };
+                    $statusHeading = match ($orderStatus) {
+                        'accepted' => "You're on the list, {$registration->buyer_name}.",
+                        'rejected' => "Order declined, {$registration->buyer_name}.",
+                        default => "Order received, {$registration->buyer_name}.",
+                    };
+                    $introText = match ($orderStatus) {
+                        'accepted' => 'Your ticket order has been approved by our admin team. Present this receipt and your matching ID at the venue.',
+                        'rejected' => 'Your ticket registration was declined during admin review. Please review the order details below.',
+                        default => 'Your ticket registration has been saved and is awaiting admin review. Please review your order summary below.',
+                    };
+                @endphp
+
+                <div class="status status-{{ $orderStatus }}">
+                    <div class="check" aria-hidden="true">{!! $statusIcon !!}</div>
                     <div>
-                        <p class="status-label">Registration successful</p>
-                        <h2>You're on the list, {{ $registration->buyer_name }}.</h2>
+                        <p class="status-label">{{ $statusLabel }}</p>
+                        <h2>{{ $statusHeading }}</h2>
                     </div>
                 </div>
 
-                <p class="intro">
-                    Your ticket registration has been saved successfully. Please review your order summary below.
-                </p>
-
-                <div class="notice">
-                    <span aria-hidden="true">&#9993;</span>
-                    <div>
-                        <strong>Confirmation email sent</strong><br>
-                        We've sent your registration details to <strong>{{ $registration->buyer_email }}</strong>.
-                        Please check your inbox or spam folder.
-                    </div>
-                </div>
+                <p class="intro">{{ $introText }}</p>
 
                 <div class="card">
                     <p class="card-title">Event details</p>
@@ -290,7 +336,8 @@
                 </div>
 
                 <div class="actions">
-                    <a class="button" href="{{ route('tickets') }}">BACK TO TICKET PAGE</a>
+                    <a class="button" href="{{ route('orders.index') }}">VIEW MY ORDERS</a>
+                    <a class="button-secondary" href="{{ route('tickets') }}">BACK TO TICKET PAGE</a>
                 </div>
             </div>
 

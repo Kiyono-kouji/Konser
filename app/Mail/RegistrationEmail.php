@@ -36,8 +36,8 @@ class RegistrationEmail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Your Registration is Successful',
-            from: env('MAIL_FROM_ADDRESS'),
+            subject: 'Order Received (Pending Review) — LANY Jakarta',
+            from: config('mail.from.address'),
         );
     }
 

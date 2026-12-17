@@ -55,8 +55,8 @@
                                         </table>
                                     </td>
                                     <td valign="middle">
-                                        <p style="margin: 0 0 6px; color: #4caf88; font-size: 12px; line-height: 16px; font-weight: bold; letter-spacing: 1.5px; text-transform: uppercase;">
-                                            Registration confirmed
+                                        <p style="margin: 0 0 6px; color: #e8c46a; font-size: 12px; line-height: 16px; font-weight: bold; letter-spacing: 1.5px; text-transform: uppercase;">
+                                            Order received &bull; Pending review
                                         </p>
                                         <h2 style="margin: 0; color: #f0f0f2; font-size: 24px; line-height: 30px;">
                                             You’re on the list, {{ $user_name }}.
@@ -69,7 +69,7 @@
                     <tr>
                         <td style="padding: 18px 40px 26px;">
                             <p style="margin: 0; color: #9494a0; font-size: 15px; line-height: 1.7;">
-                                Thank you for registering for LANY live in Jakarta. Your order details are below. Please keep this email for your records while your e-ticket is being prepared.
+                                Thank you for registering for LANY live in Jakarta. Your order has been saved and is currently <strong style="color: #e8c46a;">pending admin approval</strong>. You will receive another confirmation email as soon as your order is accepted.
                             </p>
                         </td>
                     </tr>

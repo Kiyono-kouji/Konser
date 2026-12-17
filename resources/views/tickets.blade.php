@@ -3,8 +3,10 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="description" content="Purchase official tickets for LANY live in Jakarta — a beautiful blur: the world tour, November 14 2026 at Beach City International Stadium.">
     <title>LANY — a beautiful blur: the world tour | Buy Tickets</title>
+    @vite(['resources/js/app.js'])
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1066,19 +1068,7 @@
 <body>
 
 <!-- ─── Top Navigation ──────────────────────────────────────────── -->
-<nav class="topbar">
-    <div class="wrapper topbar-inner">
-        <a href="/" class="topbar-brand">
-            <span class="brand-wordmark">LANY</span>
-            <span class="brand-sep"></span>
-            <span class="brand-context">Official Ticket Purchase Here</span>
-        </a>
-        <div class="topbar-chip">
-            <span class="dot"></span>
-            On sale now
-        </div>
-    </div>
-</nav>
+@include('partials.topbar')
 
 <!-- ─── Event Header ────────────────────────────────────────────── -->
 <section class="event-band">
@@ -1253,7 +1243,8 @@
                                         class="field-input"
                                         id="buyer_name"
                                         name="buyer_name"
-                                        placeholder="e.g. Kenjo Jonathan"
+                                        value="{{ old('buyer_name', $supabaseUser['full_name'] ?? '') }}"
+                                        placeholder="e.g. Alex Rivera"
                                         required
                                         autocomplete="name"
                                         oninput="liveSync()"
@@ -1264,14 +1255,14 @@
                                 <div class="field">
                                     <label class="field-label" for="buyer_email">
                                         Email Address <span class="field-required">*</span>
-                                        <span class="field-tag">Mailer Target</span>
                                     </label>
                                     <input
                                         type="email"
                                         class="field-input"
                                         id="buyer_email"
                                         name="buyer_email"
-                                        placeholder="e.g. kenjo@email.com"
+                                        value="{{ old('buyer_email', $supabaseUser['email'] ?? '') }}"
+                                        placeholder="e.g. alex@example.com"
                                         required
                                         autocomplete="email"
                                         oninput="liveSync()"
@@ -1288,6 +1279,7 @@
                                         class="field-input"
                                         id="buyer_phone"
                                         name="buyer_phone"
+                                        value="{{ old('buyer_phone') }}"
                                         placeholder="+62 812-3456-7890"
                                         required
                                         autocomplete="tel"
@@ -1303,6 +1295,7 @@
                                         class="field-input"
                                         id="identity_number"
                                         name="identity_number"
+                                        value="{{ old('identity_number') }}"
                                         placeholder="e.g. 3171012345670001"
                                         required
                                     >
@@ -1316,6 +1309,7 @@
                                         class="field-input"
                                         id="buyer_city"
                                         name="buyer_city"
+                                        value="{{ old('buyer_city') }}"
                                         placeholder="e.g. Jakarta Selatan"
                                         autocomplete="address-level2"
                                     >
@@ -1328,6 +1322,7 @@
                                         class="field-input"
                                         id="promo_code"
                                         name="promo_code"
+                                        value="{{ old('promo_code') }}"
                                         placeholder="e.g. LANYJAKARTA"
                                         style="text-transform: uppercase;"
                                     >
@@ -1342,7 +1337,7 @@
                                         rows="2"
                                         placeholder="Wheelchair access, companion seating, or any notes for the event team..."
                                         style="resize: vertical;"
-                                    ></textarea>
+                                    >{{ old('special_notes') }}</textarea>
                                 </div>
 
                             </div>
@@ -1403,15 +1398,29 @@
                             </label>
 
                             <!-- Submit -->
-                            <div style="margin-top: 14px;">
-                                <button type="submit" class="btn-submit" id="submitBtn">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                                        <line x1="22" y1="2" x2="11" y2="13"></line>
-                                        <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
-                                    </svg>
-                                    Confirm Order &amp; Send E-Ticket
-                                </button>
-                            </div>
+                            @if (! empty($supabaseUser['is_verified']))
+                                <div style="margin-top: 14px;">
+                                    <button type="submit" class="btn-submit" id="submitBtn">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                            <line x1="22" y1="2" x2="11" y2="13"></line>
+                                            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                                        </svg>
+                                        Confirm Order &amp; Send E-Ticket
+                                    </button>
+                                </div>
+                            @else
+                                <div class="info-banner" style="margin-top: 14px; border-color: rgba(232, 196, 106, 0.35);">
+                                    <span>
+                                        <strong style="color: var(--c-accent);">Sign in required:</strong>
+                                        Verify your email with Supabase Auth before submitting a ticket order.
+                                    </span>
+                                </div>
+                                <div style="margin-top: 12px;">
+                                    <a href="{{ route('login', ['redirect' => '/tickets']) }}" class="btn-submit" style="text-decoration: none;">
+                                        Sign In / Create Account to Order
+                                    </a>
+                                </div>
+                            @endif
 
                             <!-- Webmailer tip note -->
                             <div class="info-banner" style="margin-top: 12px;">
