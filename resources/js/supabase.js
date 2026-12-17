@@ -1,7 +1,8 @@
 import { createClient } from '@supabase/supabase-js';
 
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || '';
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || '';
+const runtimeEl = typeof document !== 'undefined' ? document.querySelector('[data-supabase-url]') : null;
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || runtimeEl?.dataset?.supabaseUrl || '';
+const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || runtimeEl?.dataset?.supabaseAnonKey || '';
 
 export const isSupabaseConfigured = Boolean(supabaseUrl && supabaseAnonKey);
 

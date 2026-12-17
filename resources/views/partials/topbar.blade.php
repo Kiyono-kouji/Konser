@@ -1,4 +1,7 @@
-<nav class="topbar" aria-label="Primary navigation">
+<nav class="topbar"
+     aria-label="Primary navigation"
+     data-supabase-url="{{ config('services.supabase.url') }}"
+     data-supabase-anon-key="{{ config('services.supabase.anon_key') }}">
     <div class="wrapper topbar-inner">
         <a href="{{ ! empty($supabaseUser['is_admin']) ? route('admin.orders.index') : route('tickets') }}" class="topbar-brand">
             <span class="brand-wordmark">LANY</span>
