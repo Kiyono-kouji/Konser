@@ -1119,6 +1119,135 @@
             pointer-events: none;
         }
 
+        .auth-modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: rgba(10, 10, 14, 0.78);
+            backdrop-filter: blur(5px);
+        }
+
+        .auth-modal-backdrop[hidden] {
+            display: none;
+        }
+
+        .auth-modal {
+            width: min(100%, 440px);
+            background: var(--c-surface);
+            border: 1px solid var(--c-border-2);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+        }
+
+        .auth-modal-accent {
+            height: 4px;
+            background: var(--c-accent);
+        }
+
+        .auth-modal-body {
+            padding: 26px 26px 24px;
+        }
+
+        .auth-modal-head {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+
+        .auth-modal-eyebrow {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--c-accent);
+            margin-bottom: 6px;
+        }
+
+        .auth-modal-title {
+            font-family: var(--font-display);
+            font-size: 24px;
+            line-height: 1.15;
+            color: var(--c-text);
+        }
+
+        .auth-modal-close {
+            width: 30px;
+            height: 30px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--c-border-2);
+            background: var(--c-surface-2);
+            color: var(--c-text-2);
+            font-size: 18px;
+            line-height: 1;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .auth-modal-close:hover {
+            color: var(--c-text);
+            border-color: var(--c-accent);
+        }
+
+        .auth-modal-desc {
+            font-size: 14px;
+            color: var(--c-text-2);
+            line-height: 1.6;
+            margin-bottom: 22px;
+        }
+
+        .auth-modal-actions {
+            display: grid;
+            gap: 10px;
+        }
+
+        .auth-modal-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            padding: 12px 16px;
+            border-radius: var(--radius-sm);
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+            transition: opacity 0.15s, border-color 0.15s;
+        }
+
+        .auth-modal-btn-primary {
+            background: var(--c-accent);
+            color: var(--c-bg);
+            border: none;
+        }
+
+        .auth-modal-btn-primary:hover { opacity: 0.9; }
+
+        .auth-modal-btn-ghost {
+            background: var(--c-surface-2);
+            color: var(--c-text);
+            border: 1px solid var(--c-border-2);
+        }
+
+        .auth-modal-btn-ghost:hover { border-color: var(--c-accent); }
+
+        .auth-modal-btn-link {
+            background: transparent;
+            color: var(--c-text-2);
+            border: none;
+            font-weight: 500;
+            padding: 8px;
+        }
+
+        .auth-modal-btn-link:hover { color: var(--c-text); }
+
         /* ─── Responsive ─────────────────────────────────────────── */
         @media (max-width: 900px) {
             .main-grid {
@@ -1740,7 +1869,58 @@
     recalc();
     liveSync();
     document.getElementById('btnMinus').disabled = true;
+
+    /* ── Guest Auth Modal ──────────────────────────── */
+    const authModal = document.getElementById('authGateModal');
+    if (authModal) {
+        const closeModal = () => {
+            authModal.setAttribute('hidden', '');
+        };
+        document.getElementById('authModalClose')?.addEventListener('click', closeModal);
+        document.getElementById('authModalBrowse')?.addEventListener('click', closeModal);
+        authModal.addEventListener('click', (e) => {
+            if (e.target === authModal) closeModal();
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && !authModal.hasAttribute('hidden')) closeModal();
+        });
+    }
 </script>
+
+@if (empty($supabaseUser['is_verified']))
+    <div id="authGateModal"
+         class="auth-modal-backdrop"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="authModalTitle">
+        <div class="auth-modal">
+            <div class="auth-modal-accent"></div>
+            <div class="auth-modal-body">
+                <div class="auth-modal-head">
+                    <div>
+                        <div class="auth-modal-eyebrow">Account Required</div>
+                        <h2 class="auth-modal-title" id="authModalTitle">Sign in before ordering</h2>
+                    </div>
+                    <button type="button" id="authModalClose" class="auth-modal-close" aria-label="Close">&times;</button>
+                </div>
+                <p class="auth-modal-desc">
+                    You must create and verify an account before you can fill out buyer details and purchase tickets for LANY Live in Jakarta.
+                </p>
+                <div class="auth-modal-actions">
+                    <a href="{{ route('login', ['redirect' => '/tickets', 'mode' => 'login']) }}" class="auth-modal-btn auth-modal-btn-primary">
+                        Sign In
+                    </a>
+                    <a href="{{ route('login', ['redirect' => '/tickets']) }}" class="auth-modal-btn auth-modal-btn-ghost">
+                        Create Account
+                    </a>
+                    <button type="button" id="authModalBrowse" class="auth-modal-btn auth-modal-btn-link">
+                        Browse Ticket Tiers First
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+@endif
 
 </body>
 </html>
