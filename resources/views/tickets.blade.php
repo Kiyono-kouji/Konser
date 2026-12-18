@@ -1869,22 +1869,6 @@
     recalc();
     liveSync();
     document.getElementById('btnMinus').disabled = true;
-
-    /* ── Guest Auth Modal ──────────────────────────── */
-    const authModal = document.getElementById('authGateModal');
-    if (authModal) {
-        const closeModal = () => {
-            authModal.setAttribute('hidden', '');
-        };
-        document.getElementById('authModalClose')?.addEventListener('click', closeModal);
-        document.getElementById('authModalBrowse')?.addEventListener('click', closeModal);
-        authModal.addEventListener('click', (e) => {
-            if (e.target === authModal) closeModal();
-        });
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape' && !authModal.hasAttribute('hidden')) closeModal();
-        });
-    }
 </script>
 
 @if (empty($supabaseUser['is_verified']))
@@ -1920,6 +1904,23 @@
             </div>
         </div>
     </div>
+    <script>
+        (function () {
+            const authModal = document.getElementById('authGateModal');
+            if (!authModal) return;
+            const closeModal = () => {
+                authModal.setAttribute('hidden', '');
+            };
+            document.getElementById('authModalClose')?.addEventListener('click', closeModal);
+            document.getElementById('authModalBrowse')?.addEventListener('click', closeModal);
+            authModal.addEventListener('click', (e) => {
+                if (e.target === authModal) closeModal();
+            });
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && !authModal.hasAttribute('hidden')) closeModal();
+            });
+        })();
+    </script>
 @endif
 
 </body>
