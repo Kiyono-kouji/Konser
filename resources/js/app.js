@@ -142,6 +142,10 @@ function initLoginPage() {
     tabSignIn?.addEventListener('click', () => switchTab('signin'));
     tabSignUp?.addEventListener('click', () => switchTab('signup'));
 
+    if (new URLSearchParams(window.location.search).get('mode') === 'login') {
+        switchTab('signin');
+    }
+
     document.querySelectorAll('[data-toggle-pw]').forEach((btn) => {
         btn.addEventListener('click', () => {
             const targetId = btn.getAttribute('data-toggle-pw');

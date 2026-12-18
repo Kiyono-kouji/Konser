@@ -1048,6 +1048,77 @@
 
         .footer-links a:hover { color: var(--c-text-2); }
 
+        .auth-gate-banner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+            padding: 18px 20px;
+            margin-bottom: 18px;
+            background: var(--c-surface);
+            border: 1px solid rgba(232, 196, 106, 0.45);
+            border-left: 4px solid var(--c-accent);
+            border-radius: var(--radius-md);
+        }
+
+        .auth-gate-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--c-accent);
+            margin-bottom: 4px;
+        }
+
+        .auth-gate-desc {
+            font-size: 13px;
+            color: var(--c-text-2);
+            line-height: 1.5;
+        }
+
+        .auth-gate-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .auth-gate-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 9px 15px;
+            border-radius: var(--radius-sm);
+            font-size: 12px;
+            font-weight: 700;
+            text-decoration: none;
+            transition: opacity 0.15s, border-color 0.15s;
+        }
+
+        .auth-gate-btn-primary {
+            background: var(--c-accent);
+            color: var(--c-bg);
+        }
+
+        .auth-gate-btn-primary:hover { opacity: 0.9; }
+
+        .auth-gate-btn-ghost {
+            background: var(--c-surface-2);
+            color: var(--c-text);
+            border: 1px solid var(--c-border-2);
+        }
+
+        .auth-gate-btn-ghost:hover { border-color: var(--c-accent); }
+
+        .locked-fieldset {
+            border: 0;
+            padding: 0;
+            margin: 0;
+        }
+
+        .locked-fieldset:disabled {
+            opacity: 0.55;
+            pointer-events: none;
+        }
+
         /* ─── Responsive ─────────────────────────────────────────── */
         @media (max-width: 900px) {
             .main-grid {
@@ -1125,6 +1196,25 @@
                                 <li>{{ $error }}</li>
                             @endforeach
                         </ul>
+                    </div>
+                @endif
+
+                @if (empty($supabaseUser['is_verified']))
+                    <div class="auth-gate-banner" role="region" aria-label="Account required">
+                        <div>
+                            <div class="auth-gate-title">Account required to purchase tickets</div>
+                            <p class="auth-gate-desc">
+                                You must create and verify an account before purchasing tickets. Browse tiers below, then sign in to fill out your order.
+                            </p>
+                        </div>
+                        <div class="auth-gate-actions">
+                            <a href="{{ route('login', ['redirect' => '/tickets', 'mode' => 'login']) }}" class="auth-gate-btn auth-gate-btn-primary">
+                                Sign In
+                            </a>
+                            <a href="{{ route('login', ['redirect' => '/tickets']) }}" class="auth-gate-btn auth-gate-btn-ghost">
+                                Create Account
+                            </a>
+                        </div>
                     </div>
                 @endif
 
@@ -1229,9 +1319,10 @@
                         <div class="form-block-head">
                             <span class="section-step-num active">2</span>
                             <span class="section-heading-text">Buyer & E-Ticket Details</span>
-                            <span class="section-heading-desc">Used for webmailer dispatch</span>
+                            <span class="section-heading-desc">{{ empty($supabaseUser['is_verified']) ? 'Sign in required to fill out' : 'Used for ticket confirmation' }}</span>
                         </div>
                         <div class="form-block-body">
+                            <fieldset class="locked-fieldset" @if (empty($supabaseUser['is_verified'])) disabled @endif>
                             <div class="field-grid">
 
                                 <div class="field">
@@ -1341,6 +1432,7 @@
                                 </div>
 
                             </div>
+                            </fieldset>
                         </div>
                     </div>
 
